@@ -1,0 +1,933 @@
+{
+  "metadata": {
+    "title": "Senzing Generic Entity Specification",
+    "description": "RFC 8927 JSON Type Definition (JTD) schema for Senzing entity resolution records, derived from the Senzing Entity Specification.",
+    "specificationUrl": "https://www.senzing.com/docs/entity_specification/",
+    "rfcUrl": "https://www.rfc-editor.org/rfc/rfc8927",
+    "version": "1.0.0"
+  },
+  "definitions": {
+    "feature-record-type": {
+      "metadata": {
+        "featureType": "RECORD_TYPE",
+        "category": "classification",
+        "importance": "high",
+        "description": "Classifies the record as PERSON or ORGANIZATION. Prevents cross-type resolution."
+      },
+      "properties": {
+        "RECORD_TYPE": {
+          "type": "string",
+          "metadata": { "description": "Entity type: PERSON or ORGANIZATION" }
+        }
+      }
+    },
+    "feature-name": {
+      "metadata": {
+        "featureType": "NAME",
+        "category": "pii",
+        "importance": "high",
+        "description": "Person or organization name. Use parsed fields (NAME_FIRST/NAME_LAST) for persons, NAME_ORG for organizations, NAME_FULL only when type is unknown. Do not mix NAME_FULL with parsed fields or NAME_ORG with parsed person fields in the same object."
+      },
+      "optionalProperties": {
+        "NAME_TYPE": {
+          "type": "string",
+          "metadata": {
+            "description": "Usage type: PRIMARY, AKA, NICKNAME, DBA, etc. PRIMARY determines display name."
+          }
+        },
+        "NAME_FIRST": {
+          "type": "string",
+          "metadata": { "description": "Given name (person)" }
+        },
+        "NAME_LAST": {
+          "type": "string",
+          "metadata": { "description": "Surname (person)" }
+        },
+        "NAME_MIDDLE": {
+          "type": "string",
+          "metadata": { "description": "Middle name or initial (person)" }
+        },
+        "NAME_PREFIX": {
+          "type": "string",
+          "metadata": {
+            "description": "Title/prefix such as Dr, Mr, Mrs (person)"
+          }
+        },
+        "NAME_SUFFIX": {
+          "type": "string",
+          "metadata": { "description": "Suffix such as Jr, Sr, III (person)" }
+        },
+        "NAME_FULL": {
+          "type": "string",
+          "metadata": {
+            "description": "Full name as a single string. Use only when type is unknown or source provides a single field."
+          }
+        },
+        "NAME_ORG": {
+          "type": "string",
+          "metadata": { "description": "Organization legal or trade name" }
+        }
+      }
+    },
+    "feature-address": {
+      "metadata": {
+        "featureType": "ADDRESS",
+        "category": "pii",
+        "importance": "high",
+        "description": "Physical or mailing address. Prefer parsed fields when available. Use ADDR_FULL only when parsed components are unavailable. Do not mix ADDR_FULL with parsed fields in the same object."
+      },
+      "optionalProperties": {
+        "ADDR_TYPE": {
+          "type": "string",
+          "metadata": {
+            "description": "Usage type: HOME, MAILING, BUSINESS. BUSINESS adds weight for organizations."
+          }
+        },
+        "ADDR_LINE1": {
+          "type": "string",
+          "metadata": { "description": "Street number and name" }
+        },
+        "ADDR_LINE2": {
+          "type": "string",
+          "metadata": { "description": "Apartment, suite, unit" }
+        },
+        "ADDR_LINE3": {
+          "type": "string",
+          "metadata": { "description": "Additional address line" }
+        },
+        "ADDR_LINE4": {
+          "type": "string",
+          "metadata": { "description": "Additional address line" }
+        },
+        "ADDR_LINE5": {
+          "type": "string",
+          "metadata": { "description": "Additional address line" }
+        },
+        "ADDR_LINE6": {
+          "type": "string",
+          "metadata": { "description": "Additional address line" }
+        },
+        "ADDR_CITY": {
+          "type": "string",
+          "metadata": { "description": "City or locality" }
+        },
+        "ADDR_STATE": {
+          "type": "string",
+          "metadata": { "description": "State, province, or region code" }
+        },
+        "ADDR_POSTAL_CODE": {
+          "type": "string",
+          "metadata": { "description": "Postal or ZIP code" }
+        },
+        "ADDR_COUNTRY": {
+          "type": "string",
+          "metadata": { "description": "Country code" }
+        },
+        "ADDR_FULL": {
+          "type": "string",
+          "metadata": {
+            "description": "Full address as a single string. Use only when parsed components are unavailable."
+          }
+        },
+        "ADDR_FROM_DATE": {
+          "type": "string",
+          "metadata": { "description": "Date the address became effective" }
+        },
+        "ADDR_THRU_DATE": {
+          "type": "string",
+          "metadata": {
+            "description": "Date the address ceased being effective"
+          }
+        }
+      }
+    },
+    "feature-phone": {
+      "metadata": {
+        "featureType": "PHONE",
+        "category": "pii",
+        "importance": "medium",
+        "description": "Telephone number. One PHONE object per number; multiple numbers require multiple objects."
+      },
+      "properties": {
+        "PHONE_NUMBER": {
+          "type": "string",
+          "metadata": { "description": "Telephone number" }
+        }
+      },
+      "optionalProperties": {
+        "PHONE_TYPE": {
+          "type": "string",
+          "metadata": {
+            "description": "Usage type: MOBILE, HOME, WORK, FAX. MOBILE carries extra weight."
+          }
+        },
+        "PHONE_FROM_DATE": {
+          "type": "string",
+          "metadata": {
+            "description": "Date the phone number became effective"
+          }
+        },
+        "PHONE_THRU_DATE": {
+          "type": "string",
+          "metadata": {
+            "description": "Date the phone number ceased being effective"
+          }
+        }
+      }
+    },
+    "feature-email": {
+      "metadata": {
+        "featureType": "EMAIL",
+        "category": "pii",
+        "importance": "medium",
+        "description": "Email address."
+      },
+      "properties": {
+        "EMAIL_ADDRESS": {
+          "type": "string",
+          "metadata": { "description": "Email address" }
+        }
+      }
+    },
+    "feature-dob": {
+      "metadata": {
+        "featureType": "DOB",
+        "category": "pii",
+        "importance": "high",
+        "description": "Date of birth. Complete dates preferred; partial dates accepted."
+      },
+      "properties": {
+        "DATE_OF_BIRTH": {
+          "type": "string",
+          "metadata": { "description": "Date of birth (e.g., 1980-05-14)" }
+        }
+      }
+    },
+    "feature-dod": {
+      "metadata": {
+        "featureType": "DOD",
+        "category": "pii",
+        "importance": "low-medium",
+        "description": "Date of death. Complete dates preferred; partial dates accepted."
+      },
+      "properties": {
+        "DATE_OF_DEATH": {
+          "type": "string",
+          "metadata": { "description": "Date of death (e.g., 2010-05-14)" }
+        }
+      }
+    },
+    "feature-gender": {
+      "metadata": {
+        "featureType": "GENDER",
+        "category": "demographic",
+        "importance": "low-medium",
+        "description": "Gender. Only M, F, Male, Female are considered for matching."
+      },
+      "properties": {
+        "GENDER": {
+          "type": "string",
+          "metadata": { "description": "Gender: M, F, Male, or Female" }
+        }
+      }
+    },
+    "feature-nationality": {
+      "metadata": {
+        "featureType": "NATIONALITY",
+        "category": "demographic",
+        "importance": "low",
+        "description": "Nationality."
+      },
+      "properties": {
+        "NATIONALITY": {
+          "type": "string",
+          "metadata": { "description": "Nationality code (e.g., US)" }
+        }
+      }
+    },
+    "feature-citizenship": {
+      "metadata": {
+        "featureType": "CITIZENSHIP",
+        "category": "demographic",
+        "importance": "low",
+        "description": "Citizenship."
+      },
+      "properties": {
+        "CITIZENSHIP": {
+          "type": "string",
+          "metadata": { "description": "Citizenship code (e.g., US)" }
+        }
+      }
+    },
+    "feature-place-of-birth": {
+      "metadata": {
+        "featureType": "POB",
+        "category": "demographic",
+        "importance": "low",
+        "description": "Place of birth."
+      },
+      "properties": {
+        "PLACE_OF_BIRTH": {
+          "type": "string",
+          "metadata": { "description": "Place of birth (e.g., Chicago, IL)" }
+        }
+      }
+    },
+    "feature-registration-date": {
+      "metadata": {
+        "featureType": "REGISTRATION_DATE",
+        "category": "organizational",
+        "importance": "low-medium",
+        "description": "Organization registration date. Complete dates preferred; partial accepted."
+      },
+      "properties": {
+        "REGISTRATION_DATE": {
+          "type": "string",
+          "metadata": { "description": "Registration date (e.g., 2010-05-14)" }
+        }
+      }
+    },
+    "feature-registration-country": {
+      "metadata": {
+        "featureType": "REGISTRATION_COUNTRY",
+        "category": "organizational",
+        "importance": "low",
+        "description": "Country where the organization is registered."
+      },
+      "properties": {
+        "REGISTRATION_COUNTRY": {
+          "type": "string",
+          "metadata": { "description": "Registration country code (e.g., US)" }
+        }
+      }
+    },
+    "feature-passport": {
+      "metadata": {
+        "featureType": "PASSPORT",
+        "category": "identifier",
+        "importance": "high",
+        "description": "Passport identifier. Include PASSPORT_COUNTRY for issuing country."
+      },
+      "properties": {
+        "PASSPORT_NUMBER": {
+          "type": "string",
+          "metadata": { "description": "Passport number" }
+        }
+      },
+      "optionalProperties": {
+        "PASSPORT_COUNTRY": {
+          "type": "string",
+          "metadata": {
+            "description": "Issuing country code (strongly recommended)"
+          }
+        }
+      }
+    },
+    "feature-drlic": {
+      "metadata": {
+        "featureType": "DRLIC",
+        "category": "identifier",
+        "importance": "high",
+        "description": "Driver's license identifier. Include DRIVERS_LICENSE_STATE for issuing jurisdiction."
+      },
+      "properties": {
+        "DRIVERS_LICENSE_NUMBER": {
+          "type": "string",
+          "metadata": { "description": "Driver's license number" }
+        }
+      },
+      "optionalProperties": {
+        "DRIVERS_LICENSE_STATE": {
+          "type": "string",
+          "metadata": {
+            "description": "Issuing state, province, or country (strongly recommended)"
+          }
+        }
+      }
+    },
+    "feature-ssn": {
+      "metadata": {
+        "featureType": "SSN",
+        "category": "identifier",
+        "importance": "high",
+        "description": "US Social Security Number."
+      },
+      "properties": {
+        "SSN_NUMBER": {
+          "type": "string",
+          "metadata": {
+            "description": "Social Security Number (e.g., 123-12-1234)"
+          }
+        }
+      }
+    },
+    "feature-national-id": {
+      "metadata": {
+        "featureType": "NATIONAL_ID",
+        "category": "identifier",
+        "importance": "high",
+        "description": "Country-issued national identifier (e.g., CEDULA, SIREN). Include NATIONAL_ID_COUNTRY. Leave NATIONAL_ID_TYPE blank if source type cannot be standardized and NATIONAL_ID_COUNTRY is present."
+      },
+      "properties": {
+        "NATIONAL_ID_NUMBER": {
+          "type": "string",
+          "metadata": { "description": "National identifier value" }
+        }
+      },
+      "optionalProperties": {
+        "NATIONAL_ID_TYPE": {
+          "type": "string",
+          "metadata": {
+            "description": "Source type label (e.g., CEDULA, SIREN). Standardize across sources."
+          }
+        },
+        "NATIONAL_ID_COUNTRY": {
+          "type": "string",
+          "metadata": {
+            "description": "Issuing country code (strongly recommended)"
+          }
+        }
+      }
+    },
+    "feature-tax-id": {
+      "metadata": {
+        "featureType": "TAX_ID",
+        "category": "identifier",
+        "importance": "high",
+        "description": "Tax identification number (e.g., EIN, VAT, TIN). Include TAX_ID_COUNTRY. Leave TAX_ID_TYPE blank if source type cannot be standardized and TAX_ID_COUNTRY is present."
+      },
+      "properties": {
+        "TAX_ID_NUMBER": {
+          "type": "string",
+          "metadata": { "description": "Tax identification number" }
+        }
+      },
+      "optionalProperties": {
+        "TAX_ID_TYPE": {
+          "type": "string",
+          "metadata": {
+            "description": "Source type label (e.g., EIN, VAT, TIN). Standardize across sources."
+          }
+        },
+        "TAX_ID_COUNTRY": {
+          "type": "string",
+          "metadata": {
+            "description": "Issuing country code (strongly recommended)"
+          }
+        }
+      }
+    },
+    "feature-other-id": {
+      "metadata": {
+        "featureType": "OTHER_ID",
+        "category": "identifier",
+        "importance": "medium",
+        "description": "Catch-all identifier for truly unique identifiers not covered by specific features. Use sparingly. Do NOT use for non-unique values, dates, categories, or free-text notes."
+      },
+      "properties": {
+        "OTHER_ID_NUMBER": {
+          "type": "string",
+          "metadata": { "description": "Identification number" }
+        }
+      },
+      "optionalProperties": {
+        "OTHER_ID_TYPE": {
+          "type": "string",
+          "metadata": {
+            "description": "Standardized source type (strongly recommended)"
+          }
+        },
+        "OTHER_ID_COUNTRY": {
+          "type": "string",
+          "metadata": { "description": "Country code (often not applicable)" }
+        }
+      }
+    },
+    "feature-account": {
+      "metadata": {
+        "featureType": "ACCOUNT",
+        "category": "identifier",
+        "importance": "medium",
+        "description": "Account identifier."
+      },
+      "optionalProperties": {
+        "ACCOUNT_NUMBER": {
+          "type": "string",
+          "metadata": { "description": "Account identifier" }
+        },
+        "ACCOUNT_DOMAIN": {
+          "type": "string",
+          "metadata": {
+            "description": "Domain or system for the account (e.g., VISA)"
+          }
+        }
+      }
+    },
+    "feature-duns": {
+      "metadata": {
+        "featureType": "DUNS_NUMBER",
+        "category": "identifier",
+        "importance": "medium",
+        "description": "Dun & Bradstreet DUNS Number for organizations."
+      },
+      "properties": {
+        "DUNS_NUMBER": {
+          "type": "string",
+          "metadata": { "description": "DUNS Number" }
+        }
+      }
+    },
+    "feature-npi": {
+      "metadata": {
+        "featureType": "NPI_NUMBER",
+        "category": "identifier",
+        "importance": "medium",
+        "description": "National Provider Identifier for healthcare."
+      },
+      "properties": {
+        "NPI_NUMBER": {
+          "type": "string",
+          "metadata": { "description": "NPI Number" }
+        }
+      }
+    },
+    "feature-lei": {
+      "metadata": {
+        "featureType": "LEI_NUMBER",
+        "category": "identifier",
+        "importance": "medium",
+        "description": "Legal Entity Identifier."
+      },
+      "properties": {
+        "LEI_NUMBER": {
+          "type": "string",
+          "metadata": { "description": "LEI Number" }
+        }
+      }
+    },
+    "feature-website": {
+      "metadata": {
+        "featureType": "WEBSITE",
+        "category": "digital",
+        "importance": "low",
+        "description": "Website address."
+      },
+      "properties": {
+        "WEBSITE_ADDRESS": {
+          "type": "string",
+          "metadata": { "description": "Website URL (e.g., somecompany.com)" }
+        }
+      }
+    },
+    "feature-linkedin": {
+      "metadata": {
+        "featureType": "LINKEDIN",
+        "category": "social",
+        "importance": "medium",
+        "description": "LinkedIn handle. Use public slug format (e.g., in/jane-doe). No URL."
+      },
+      "properties": {
+        "LINKEDIN": {
+          "type": "string",
+          "metadata": {
+            "description": "LinkedIn public slug (e.g., in/jane-doe)"
+          }
+        }
+      }
+    },
+    "feature-facebook": {
+      "metadata": {
+        "featureType": "FACEBOOK",
+        "category": "social",
+        "importance": "medium",
+        "description": "Facebook handle. No URL."
+      },
+      "properties": {
+        "FACEBOOK": {
+          "type": "string",
+          "metadata": { "description": "Facebook handle (e.g., brand.page)" }
+        }
+      }
+    },
+    "feature-twitter": {
+      "metadata": {
+        "featureType": "TWITTER",
+        "category": "social",
+        "importance": "medium",
+        "description": "Twitter/X handle. 1-15 characters, no leading @."
+      },
+      "properties": {
+        "TWITTER": {
+          "type": "string",
+          "metadata": {
+            "description": "Twitter handle without @ (e.g., john_doe)"
+          }
+        }
+      }
+    },
+    "feature-skype": {
+      "metadata": {
+        "featureType": "SKYPE",
+        "category": "social",
+        "importance": "medium",
+        "description": "Skype handle. No URL."
+      },
+      "properties": {
+        "SKYPE": {
+          "type": "string",
+          "metadata": { "description": "Skype handle" }
+        }
+      }
+    },
+    "feature-zoomroom": {
+      "metadata": {
+        "featureType": "ZOOMROOM",
+        "category": "social",
+        "importance": "medium",
+        "description": "Zoom room ID. No URL."
+      },
+      "properties": {
+        "ZOOMROOM": {
+          "type": "string",
+          "metadata": { "description": "Zoom room ID" }
+        }
+      }
+    },
+    "feature-instagram": {
+      "metadata": {
+        "featureType": "INSTAGRAM",
+        "category": "social",
+        "importance": "medium",
+        "description": "Instagram handle. No leading @."
+      },
+      "properties": {
+        "INSTAGRAM": {
+          "type": "string",
+          "metadata": {
+            "description": "Instagram handle without @ (e.g., jane.doe)"
+          }
+        }
+      }
+    },
+    "feature-whatsapp": {
+      "metadata": {
+        "featureType": "WHATSAPP",
+        "category": "social",
+        "importance": "medium",
+        "description": "WhatsApp identifier. Phone format. Also map number to PHONE feature."
+      },
+      "properties": {
+        "WHATSAPP": {
+          "type": "string",
+          "metadata": {
+            "description": "WhatsApp phone number (e.g., +14155551234)"
+          }
+        }
+      }
+    },
+    "feature-signal": {
+      "metadata": {
+        "featureType": "SIGNAL",
+        "category": "social",
+        "importance": "medium",
+        "description": "Signal identifier. Phone format. Also map number to PHONE feature."
+      },
+      "properties": {
+        "SIGNAL": {
+          "type": "string",
+          "metadata": {
+            "description": "Signal phone number (e.g., +14155551234)"
+          }
+        }
+      }
+    },
+    "feature-telegram": {
+      "metadata": {
+        "featureType": "TELEGRAM",
+        "category": "social",
+        "importance": "medium",
+        "description": "Telegram handle. No t.me/ prefix. 5-32 characters."
+      },
+      "properties": {
+        "TELEGRAM": {
+          "type": "string",
+          "metadata": { "description": "Telegram handle (e.g., acme_support)" }
+        }
+      }
+    },
+    "feature-tango": {
+      "metadata": {
+        "featureType": "TANGO",
+        "category": "social",
+        "importance": "medium",
+        "description": "Tango handle. No URL."
+      },
+      "properties": {
+        "TANGO": {
+          "type": "string",
+          "metadata": { "description": "Tango handle" }
+        }
+      }
+    },
+    "feature-viber": {
+      "metadata": {
+        "featureType": "VIBER",
+        "category": "social",
+        "importance": "medium",
+        "description": "Viber identifier. Phone format. Also map number to PHONE feature."
+      },
+      "properties": {
+        "VIBER": {
+          "type": "string",
+          "metadata": {
+            "description": "Viber phone number (e.g., +14155551234)"
+          }
+        }
+      }
+    },
+    "feature-wechat": {
+      "metadata": {
+        "featureType": "WECHAT",
+        "category": "social",
+        "importance": "medium",
+        "description": "WeChat handle. No URL."
+      },
+      "properties": {
+        "WECHAT": {
+          "type": "string",
+          "metadata": { "description": "WeChat handle" }
+        }
+      }
+    },
+    "feature-employer": {
+      "metadata": {
+        "featureType": "EMPLOYER",
+        "category": "association",
+        "importance": "low-medium",
+        "description": "Employer name. Prefer REL_POINTER/REL_ANCHOR for explicit employment relationships."
+      },
+      "properties": {
+        "EMPLOYER": {
+          "type": "string",
+          "metadata": { "description": "Employer name (e.g., ABC Company)" }
+        }
+      }
+    },
+    "feature-group-association": {
+      "metadata": {
+        "featureType": "GROUP_ASSOCIATION",
+        "category": "association",
+        "importance": "low-medium",
+        "description": "Group membership. Use only for small, specific groups (owners/executives, board members). Do not use for large populations."
+      },
+      "optionalProperties": {
+        "GROUP_ASSOCIATION_TYPE": {
+          "type": "string",
+          "metadata": {
+            "description": "Precise category (e.g., OWNER_EXEC, BOARD_MEMBER)"
+          }
+        },
+        "GROUP_ASSOCIATION_ORG_NAME": {
+          "type": "string",
+          "metadata": {
+            "description": "Official/standardized organization name"
+          }
+        }
+      }
+    },
+    "feature-group-assn-id": {
+      "metadata": {
+        "featureType": "GROUP_ASSN_ID",
+        "category": "association",
+        "importance": "low-medium",
+        "description": "Group association identifier. Use when group has a registered identifier."
+      },
+      "optionalProperties": {
+        "GROUP_ASSN_ID_TYPE": {
+          "type": "string",
+          "metadata": {
+            "description": "Type of group identifier (e.g., COMPANY_ID)"
+          }
+        },
+        "GROUP_ASSN_ID_NUMBER": {
+          "type": "string",
+          "metadata": { "description": "Associated identifier value" }
+        }
+      }
+    },
+    "feature-trusted-id": {
+      "metadata": {
+        "featureType": "TRUSTED_ID",
+        "category": "control",
+        "importance": "high",
+        "description": "Trusted identifier for manual stewardship. Same type + number forces records together; different number (same type) forces records apart."
+      },
+      "optionalProperties": {
+        "TRUSTED_ID_TYPE": {
+          "type": "string",
+          "metadata": {
+            "description": "Identifier domain/system code (e.g., STEWARD, MASTER_ID)"
+          }
+        },
+        "TRUSTED_ID_NUMBER": {
+          "type": "string",
+          "metadata": { "description": "Identifier value" }
+        }
+      }
+    },
+    "feature-rel-anchor": {
+      "metadata": {
+        "featureType": "REL_ANCHOR",
+        "category": "relationship",
+        "importance": "medium",
+        "description": "Relationship anchor. Maximum one per record. Include only when other records will point to this record via REL_POINTER. Do not mix with REL_POINTER in the same object."
+      },
+      "properties": {
+        "REL_ANCHOR_DOMAIN": {
+          "type": "string",
+          "metadata": { "description": "Data source code (no dashes)" }
+        },
+        "REL_ANCHOR_KEY": {
+          "type": "string",
+          "metadata": {
+            "description": "Unique value within domain (typically RECORD_ID)"
+          }
+        }
+      }
+    },
+    "feature-rel-pointer": {
+      "metadata": {
+        "featureType": "REL_POINTER",
+        "category": "relationship",
+        "importance": "medium",
+        "description": "Relationship pointer to another record's REL_ANCHOR. One object per relationship. Do not mix with REL_ANCHOR in the same object."
+      },
+      "properties": {
+        "REL_POINTER_DOMAIN": {
+          "type": "string",
+          "metadata": { "description": "Target's REL_ANCHOR_DOMAIN" }
+        },
+        "REL_POINTER_KEY": {
+          "type": "string",
+          "metadata": { "description": "Target's REL_ANCHOR_KEY" }
+        },
+        "REL_POINTER_ROLE": {
+          "type": "string",
+          "metadata": {
+            "description": "Relationship role (e.g., EMPLOYED_BY, SPOUSE_OF, OWNER_OF, BRANCH_OF)"
+          }
+        }
+      }
+    },
+    "feature-element": {
+      "metadata": {
+        "description": "Union of all known Senzing feature attributes. Each feature object in the FEATURES array should contain attributes from only one feature type. See the per-feature definitions for guidance on which attributes belong together."
+      },
+      "optionalProperties": {
+        "RECORD_TYPE": { "type": "string" },
+        "NAME_TYPE": { "type": "string" },
+        "NAME_FIRST": { "type": "string" },
+        "NAME_LAST": { "type": "string" },
+        "NAME_MIDDLE": { "type": "string" },
+        "NAME_PREFIX": { "type": "string" },
+        "NAME_SUFFIX": { "type": "string" },
+        "NAME_FULL": { "type": "string" },
+        "NAME_ORG": { "type": "string" },
+        "ADDR_TYPE": { "type": "string" },
+        "ADDR_LINE1": { "type": "string" },
+        "ADDR_LINE2": { "type": "string" },
+        "ADDR_LINE3": { "type": "string" },
+        "ADDR_LINE4": { "type": "string" },
+        "ADDR_LINE5": { "type": "string" },
+        "ADDR_LINE6": { "type": "string" },
+        "ADDR_CITY": { "type": "string" },
+        "ADDR_STATE": { "type": "string" },
+        "ADDR_POSTAL_CODE": { "type": "string" },
+        "ADDR_COUNTRY": { "type": "string" },
+        "ADDR_FULL": { "type": "string" },
+        "ADDR_FROM_DATE": { "type": "string" },
+        "ADDR_THRU_DATE": { "type": "string" },
+        "PHONE_TYPE": { "type": "string" },
+        "PHONE_NUMBER": { "type": "string" },
+        "PHONE_FROM_DATE": { "type": "string" },
+        "PHONE_THRU_DATE": { "type": "string" },
+        "EMAIL_ADDRESS": { "type": "string" },
+        "DATE_OF_BIRTH": { "type": "string" },
+        "DATE_OF_DEATH": { "type": "string" },
+        "GENDER": { "type": "string" },
+        "NATIONALITY": { "type": "string" },
+        "CITIZENSHIP": { "type": "string" },
+        "PLACE_OF_BIRTH": { "type": "string" },
+        "REGISTRATION_DATE": { "type": "string" },
+        "REGISTRATION_COUNTRY": { "type": "string" },
+        "PASSPORT_NUMBER": { "type": "string" },
+        "PASSPORT_COUNTRY": { "type": "string" },
+        "DRIVERS_LICENSE_NUMBER": { "type": "string" },
+        "DRIVERS_LICENSE_STATE": { "type": "string" },
+        "SSN_NUMBER": { "type": "string" },
+        "NATIONAL_ID_TYPE": { "type": "string" },
+        "NATIONAL_ID_NUMBER": { "type": "string" },
+        "NATIONAL_ID_COUNTRY": { "type": "string" },
+        "TAX_ID_TYPE": { "type": "string" },
+        "TAX_ID_NUMBER": { "type": "string" },
+        "TAX_ID_COUNTRY": { "type": "string" },
+        "OTHER_ID_TYPE": { "type": "string" },
+        "OTHER_ID_NUMBER": { "type": "string" },
+        "OTHER_ID_COUNTRY": { "type": "string" },
+        "ACCOUNT_NUMBER": { "type": "string" },
+        "ACCOUNT_DOMAIN": { "type": "string" },
+        "DUNS_NUMBER": { "type": "string" },
+        "NPI_NUMBER": { "type": "string" },
+        "LEI_NUMBER": { "type": "string" },
+        "WEBSITE_ADDRESS": { "type": "string" },
+        "LINKEDIN": { "type": "string" },
+        "FACEBOOK": { "type": "string" },
+        "TWITTER": { "type": "string" },
+        "SKYPE": { "type": "string" },
+        "ZOOMROOM": { "type": "string" },
+        "INSTAGRAM": { "type": "string" },
+        "WHATSAPP": { "type": "string" },
+        "SIGNAL": { "type": "string" },
+        "TELEGRAM": { "type": "string" },
+        "TANGO": { "type": "string" },
+        "VIBER": { "type": "string" },
+        "WECHAT": { "type": "string" },
+        "EMPLOYER": { "type": "string" },
+        "GROUP_ASSOCIATION_TYPE": { "type": "string" },
+        "GROUP_ASSOCIATION_ORG_NAME": { "type": "string" },
+        "GROUP_ASSN_ID_TYPE": { "type": "string" },
+        "GROUP_ASSN_ID_NUMBER": { "type": "string" },
+        "TRUSTED_ID_TYPE": { "type": "string" },
+        "TRUSTED_ID_NUMBER": { "type": "string" },
+        "REL_ANCHOR_DOMAIN": { "type": "string" },
+        "REL_ANCHOR_KEY": { "type": "string" },
+        "REL_POINTER_DOMAIN": { "type": "string" },
+        "REL_POINTER_KEY": { "type": "string" },
+        "REL_POINTER_ROLE": { "type": "string" }
+      }
+    }
+  },
+  "properties": {
+    "DATA_SOURCE": {
+      "type": "string",
+      "metadata": {
+        "description": "Short, stable code naming the data source (e.g., CUSTOMERS). Uppercase, no spaces. Required."
+      }
+    }
+  },
+  "optionalProperties": {
+    "RECORD_ID": {
+      "type": "string",
+      "metadata": {
+        "description": "Unique identifier within DATA_SOURCE. Strongly recommended; enables add/replace operations."
+      }
+    },
+    "FEATURES": {
+      "elements": { "ref": "feature-element" },
+      "metadata": {
+        "description": "Array of feature objects. Each object should contain attributes from only one feature type. See definitions for per-feature guidance."
+      }
+    }
+  },
+  "additionalProperties": true
+}
