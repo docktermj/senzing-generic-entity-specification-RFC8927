@@ -1,0 +1,1 @@
+# senzing-generic-entity-specification-RFC8927
